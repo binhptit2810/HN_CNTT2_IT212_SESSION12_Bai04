@@ -1,0 +1,59 @@
+================================================================================
+PROMPT 1: YÊU CẦU AI SINH BẢNG THIẾT KẾ KỊCH BẢN KIỂM THỬ (TEST CASE SPECIFICATION)
+================================================================================
+Bạn hãy đóng vai một Senior QA Engineer có hơn 10 năm kinh nghiệm trong kiểm thử các hệ thống tài chính - ngân hàng (FinTech).
+Dựa trên đặc tả yêu cầu và DTO của chức năng Đăng ký mở tài khoản (eKYC) dưới đây:
+- API endpoint: POST /api/accounts/register
+- Dữ liệu đầu vào:
+  + fullName (Họ và tên): Bắt buộc, tối đa 100 ký tự.
+  + phone (Số điện thoại): Bắt buộc, đúng định dạng SĐT Việt Nam (0 hoặc +84 kết hợp với đầu số 3, 5, 7, 8, 9, độ dài 10 chữ số đối với đầu 0 và 11 chữ số đối với đầu +84).
+  + email (Email liên hệ): Bắt buộc, đúng định dạng email chuẩn.
+  + citizenId (Số CCCD): Bắt buộc, chứa đúng 12 chữ số.
+- Các quy tắc kiểm tra trùng lặp (Business Rules): Trùng SĐT ném lỗi ERR_PHONE_EXIST, trùng Email ném lỗi ERR_EMAIL_EXIST, trùng CCCD ném lỗi ERR_CCCD_EXIST.
+
+Hãy sinh danh sách các Test Cases dưới dạng bảng Markdown hoàn chỉnh bao gồm các cột:
+- Test Case ID (Mã Test Case)
+- Test Case Type (Loại: Positive, Negative, Boundary)
+- Description (Mô tả kịch bản)
+- Input Data (Dữ liệu đầu vào giả lập)
+- Expected Output (Kết quả mong muốn - mã HTTP Status và JSON Response/ErrorCode)
+- Status (Trạng thái kỳ vọng)
+
+Hãy phân tích kỹ các điều kiện biên (Boundary), trường hợp để trống (Null/Empty), sai định dạng, và trùng lặp dữ liệu trong database.
+
+================================================================================
+PROMPT 2: YÊU CẦU AI SINH DỮ LIỆU KIỂM THỬ GIẢ LẬP (MOCK DATA GENERATION)
+================================================================================
+Bạn hãy đóng vai một Chuyên viên Kiểm thử dữ liệu (Data QA Specialist).
+Nhiệm vụ của bạn là sinh dữ liệu kiểm thử giả lập (Mock Data) gồm 50 dòng dưới định dạng CSV cho chức năng Đăng ký tài khoản eKYC.
+Các trường thông tin trong file CSV bao gồm: fullName, phone, email, citizenId.
+
+Yêu cầu về tính chính xác của dữ liệu (khớp với định dạng thực tế tại Việt Nam):
+- fullName: Tên người Việt Nam ngẫu nhiên (ví dụ: Nguyễn Văn A, Trần Thị B...). Tên phải viết hoa chữ cái đầu và đúng cấu trúc họ tên VN.
+- phone: Số điện thoại di động Việt Nam ngẫu nhiên (bắt đầu bằng 03, 05, 07, 08, 09 kèm 8 chữ số phía sau).
+- email: Địa chỉ email ngẫu nhiên, viết thường, không chứa ký tự đặc biệt, định dạng hợp lệ (ví dụ: nguyenvan.a@gmail.com).
+- citizenId: Số Căn cước công dân gắn chíp ngẫu nhiên (chứa đúng 12 chữ số, ví dụ bắt đầu bằng mã tỉnh như 001, 079...).
+
+Kết quả chỉ trả về nội dung file CSV, dòng đầu tiên là tiêu đề (header): fullName,phone,email,citizenId.
+
+================================================================================
+PROMPT 3: YÊU CẦU AI VIẾT MÃ NGUỒN KIỂM THỬ UNIT TEST (JUNIT 5 & MOCKITO)
+================================================================================
+Bạn hãy đóng vai một Senior Backend Developer / Tester.
+Dựa trên cấu trúc dự án eKYC Spring Boot 3.x đã phát triển ở Bài tập 03:
+- Service Interface: OnboardingService
+- Service Implementation: OnboardingServiceImpl (sử dụng OnboardingSessionRepository và TempCustomerRepository)
+- Controller: OnboardingController (gọi OnboardingService và có validation đầu vào @Valid)
+- Exception: CustomException và GlobalExceptionHandler
+
+Hãy viết các class JUnit Test hoàn chỉnh sử dụng JUnit 5, Mockito và MockMvc để kiểm thử tự động cho luồng Đăng ký tài khoản:
+1. Lớp OnboardingServiceTest: Test các kịch bản nghiệp vụ của Service bao gồm:
+   - Đăng ký thành công (Happy Path) -> lưu thành công dữ liệu xuống Repository và trả về tài khoản trạng thái PENDING.
+   - Thất bại do trùng SĐT -> ném CustomException mã ERR_PHONE_EXIST.
+   - Thất bại do trùng Email -> ném CustomException mã ERR_EMAIL_EXIST.
+   - Thất bại do trùng CCCD -> ném CustomException mã ERR_CCCD_EXIST.
+2. Lớp OnboardingControllerTest: Sử dụng @WebMvcTest và MockMvc để test riêng biệt tầng Controller và Validation:
+   - Gửi yêu cầu đăng ký hợp lệ -> trả về HTTP 201 Created và cấu trúc ApiResponse chuẩn.
+   - Gửi yêu cầu sai định dạng dữ liệu (bỏ trống tên, sai email, CCCD thiếu chữ số, SĐT sai regex) -> Spring Validator tự động chặn trước khi vào Service, trả về HTTP 400 Bad Request và danh sách các trường lỗi tương ứng.
+
+Viết code chuẩn, sạch, dễ bảo trì, sử dụng các Mockito Mock, Verify và Assertions đầy đủ. Có JavaDoc và comment tiếng Việt giải thích rõ ràng mục đích của từng phương thức test.
